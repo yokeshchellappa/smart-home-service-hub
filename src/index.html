@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Home Service Hub</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+    <div class="container">
+        <h1>Welcome to Smart Home Service Hub</h1>
+
+        <!-- Authentication buttons (Login/Register or Logout) -->
+        <div id="auth-buttons">
+            <button onclick="location.href='login.html'">Login</button>
+            <button onclick="location.href='register.html'">Register</button>
+        </div>
+
+        <h2>Available Services</h2>
+        <div id="services">
+            <!-- Services will be loaded dynamically -->
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            let userId = localStorage.getItem("user_id");
+
+            if (userId) {
+                document.getElementById("auth-buttons").innerHTML = `
+                    <button onclick="window.location.href='user_dashboard.php'">View My Bookings</button>
+                    <button onclick="logout()">Logout</button>
+                `;
+            }
+
+            loadServices();
+        });
+
+        function loadServices() {
+            let userId = localStorage.getItem("user_id");
+            let isLoggedIn = userId !== null;
+
+            fetch("http://localhost/smart_home_service_hub/backend/get_services.php")
+                .then(response => response.json())
+                .then(data => {
+                    let servicesDiv = document.getElementById("services");
+                    servicesDiv.innerHTML = "";
+
+                    if (data.length === 0) {
+                        servicesDiv.innerHTML = "<p>No services available.</p>";
+                    } else {
+                        data.forEach(service => {
+                            let serviceImage = `images/${service.service_name.toLowerCase().replace(/ /g, "_")}.jpg`;
+
+                            servicesDiv.innerHTML += `
+                                <div class="service-card">
+                                    <img src="${serviceImage}" alt="${service.service_name}">
+                                    <h3>${service.service_name}</h3>
+                                    <p>${service.description}</p>
+                                    ${isLoggedIn 
+                                        ? `<button onclick="bookService(${service.id})">Book Now</button>` 
+                                        : `<p>Login to book services</p>`}
+                                </div>`;
+                        });
+                    }
+                })
+                .catch(error => console.error("Error fetching services:", error));
+        }
+
+        function bookService(serviceId) {
+            let userId = localStorage.getItem("user_id");
+
+            if (!userId) {
+                alert("Please log in to book a service.");
+                return;
+            }
+
+            fetch("http://localhost/smart_home_service_hub/backend/book_service.php", {
+                method: "POST",
+                headers: { "Content-Type": "application/x-www-form-urlencoded" },
+                body: `user_id=${encodeURIComponent(userId)}&service_id=${encodeURIComponent(serviceId)}`
+            })
+            .then(response => response.json())
+            .then(data => {
+                alert(data.message);
+                console.log("Booking Response:", data);
+            })
+            .catch(error => console.error("Error booking service:", error));
+        }
+
+        function logout() {
+            localStorage.removeItem("user_id");
+            localStorage.removeItem("user_type");
+            alert("You have been logged out.");
+            window.location.href = "login.html";
+        }
+    </script>
+
+</body>
+</html>

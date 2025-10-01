@@ -1,0 +1,44 @@
+<!DOCTYPE html> 
+<html lang="en"> 
+<head> 
+    <meta charset="UTF-8"> 
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"> 
+    <title>Register - Smart Home Service Hub</title> 
+    <link rel="stylesheet" href="styles.css"> 
+</head> 
+<body> 
+ 
+    <h2>Register</h2> 
+    <form id="register-form"> 
+        <input type="text" name="name" placeholder="Enter Name" required><br><br> 
+        <input type="email" name="email" placeholder="Enter Email" required><br><br> 
+        <input type="text" name="mobile" placeholder="Enter Mobile Number" required><br><br>  <!-- Added Mobile Field --> 
+        <input type="password" name="password" placeholder="Enter Password" required><br><br> 
+        <select name="user_type"> 
+            <option value="homeowner">Homeowner</option> 
+            <option value="service_provider">Service Provider</option> 
+            <option value="admin">Admin</option> 
+        </select><br><br> 
+        <button type="submit">Register</button> 
+    </form> 
+ 
+    <p>Already have an account? <a href="login.html">Login here</a></p> 
+ 
+    <script> 
+        document.getElementById("register-form").addEventListener("submit", function(event) {             event.preventDefault(); 
+ 
+            let formData = new FormData(this); 
+ 
+            fetch("http://localhost/smart_home_service_hub/backend/register.php", {                 method: "POST", 
+                body: formData 
+            }) 
+            .then(response => response.json()) 
+            .then(data => {                 alert(data.message);                 if (data.status === "success") {                     window.location.href = "login.html"; 
+                } 
+            }) 
+            .catch(error => console.error("Error:", error)); 
+        }); 
+    </script> 
+ 
+</body> 
+</html>
